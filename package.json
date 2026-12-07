@@ -1,0 +1,17 @@
+{
+  "name": "wa-sender",
+  "version": "1.0.0",
+  "description": "Scheduled WhatsApp outreach sender (one message per doctor, strict daily limits)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "ISC",
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.2",
+    "express": "5.3.0",
+    "multer": "2.5.0",
+    "pino": "10.4.0",
+    "qrcode": "1.5.4",
+    "xlsx": "0.18.5"
+  },
+  "engines": { "node": ">=22" }
+}

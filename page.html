@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إرسال رسالة العرض للدكاترة</title>
+<style>
+  :root{--green:#0a7c53;--ink:#22302a}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f3f6f4;color:var(--ink);font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+  h1{font-size:20px;margin:6px 0 4px}
+  .sub{color:#5b6b63;font-size:13px;margin:0 0 14px;line-height:1.6}
+  .card{background:#fff;border:1px solid #e2e9e5;border-radius:14px;padding:14px;margin-bottom:14px}
+  h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .num{background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+  label{display:block;font-size:12px;color:#5b6b63;margin:8px 0 4px}
+  input[type=tel],input[type=number],textarea,input[type=file]{width:100%;padding:10px;border:1px solid #d8e2dc;border-radius:10px;font:inherit;background:#fbfdfc}
+  textarea{min-height:70px;resize:vertical}
+  button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer}
+  .primary{background:var(--green);color:#fff;width:100%}
+  .ghost{background:#eef4f1;color:#1d3a2d}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .row button{flex:1;min-width:140px}
+  .muted{color:#6b7a72;font-size:12px;line-height:1.6}
+  .code{font-size:30px;font-weight:700;letter-spacing:4px;text-align:center;direction:ltr;margin:10px 0;color:var(--green)}
+  .center{text-align:center}
+  .qr{display:flex;justify-content:center;margin:8px 0}
+  .qr img{width:230px;height:230px;border-radius:12px;border:1px solid #e2e9e5}
+  .ok{background:#e7f6ec;color:#186b33;padding:10px;border-radius:10px;font-size:13px}
+  .err{color:#9c1c1c;font-size:13px}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{flex:1;text-align:center;padding:10px;border-radius:10px;background:#eef4f1;font-weight:600;cursor:pointer;font-size:13px}
+  .tab.on{background:var(--green);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .stats div{background:#f4f8f6;border-radius:10px;padding:10px;text-align:center;font-size:12px;color:#4a5a53}
+  .stats b{display:block;font-size:18px;color:var(--green);margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{border-bottom:1px solid #eef2ef;padding:7px 4px;text-align:right}
+  th{color:#5b6b63;font-weight:600;font-size:12px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:700}
+  .b-new{background:#eef1f3;color:#44525c}.b-sent{background:#e3f0ff;color:#1b5fa8}
+  .b-interested{background:#e2f5e6;color:#1e6b2e}.b-expired{background:#f6e7e7;color:#9c1c1c}
+  .hide{display:none!important}
+  #tblBox{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>إرسال رسالة العرض للدكاترة</h1>
+  <p class="sub">خدمة مستقلة لرقم واتساب بزنس. بتبعت رسالة واحدة لكل دكتور متاح على واتساب، بقواعد صارمة: عدد محدود يوميًا، فاصل زمني، ونافذة ساعات محددة. مفيش إرسال لأي حد غير اللي في القايمة.</p>
+
+  <section class="card">
+    <h2><span class="num">1</span> اربط رقم واتساب</h2>
+    <div id="conn"><p class="muted">بيتم الاتصال…</p></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> قايمة الدكاترة</h2>
+    <label>ارفع ملف الإكسل/CSV (بيدخل بس الصفوف اللي مكتوب عليها «نعم» في عمود واتساب)</label>
+    <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls">
+    <div class="row"><button class="ghost" id="buildBtn">ابني القايمة</button></div>
+    <p class="muted" id="buildMsg"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> الإرسال</h2>
+    <div class="stats">
+      <div>لم يُرسل<b id="qNew">0</b></div>
+      <div>اتبعت<b id="qSent">0</b></div>
+      <div>رد<b id="qReplied">0</b></div>
+      <div>مهتم<b id="qInterested">0</b></div>
+      <div>منتهي<b id="qExpired">0</b></div>
+      <div>اتبعت النهاردة<b id="qToday">0</b></div>
+    </div>
+    <div id="sendState"></div>
+    <div class="row">
+      <button class="ghost" id="toggleBtn">تشغيل الإرسال</button>
+      <button class="ghost" id="testBtn">ابعت تجربة لرقمي</button>
+      <button class="ghost" id="reportBtn">ابعت تقرير تجربة</button>
+    </div>
+    <div class="row">
+      <button class="ghost" id="warmBtn">وضع التسخين: 5 في اليوم</button>
+      <button class="ghost" id="capBtn">10 في اليوم</button>
+    </div>
+    <p class="muted" id="sendMsg"></p>
+    <div id="tblBox"></div>
+  </section>
+</div>
+<script>
+var TOKEN = '';
+try { TOKEN = new URLSearchParams(location.search).get('t') || ''; } catch (e) {}
+function withTok(p) { return TOKEN ? p + (p.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(TOKEN) : p; }
+function api(p, opts) {
+  return fetch(withTok(p), opts).then(function (r) {
+    if (!r.ok) return r.text().then(function (t) { var m = t; try { m = JSON.parse(t).error || t; } catch (e) {} throw new Error(m || ('HTTP ' + r.status)); });
+    return r.json();
+  });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+var state = null, pairRemaining = 0, mode = 'code';
+function renderConn(s) {
+  var box = document.getElementById('conn');
+  if (s.connected) {
+    box.innerHTML = '<div class="ok">واتساب متصل — ' + esc(s.me || '') + '</div>';
+    return;
+  }
+  var tabs = '<div class="tabs"><div class="tab ' + (mode === 'code' ? 'on' : '') + '" data-mode="code">كود الربط</div>' +
+             '<div class="tab ' + (mode === 'qr' ? 'on' : '') + '" data-mode="qr">QR</div></div>';
+  if (mode === 'code') {
+    var body = s.pairing
+      ? '<div class="code">' + esc(s.pairing.code) + '</div><p class="center muted">الكود صالح <b>' + pairRemaining + '</b> ثانية</p><div class="row"><button class="ghost" id="newCode">كود جديد</button></div>'
+      : '<div class="row"><button class="primary" id="pairBtn">طلع كود الربط</button></div>';
+    box.innerHTML = tabs +
+      '<p class="muted">على الموبايل: واتساب ← الإعدادات ← الأجهزة المرتبطة ← ربط جهاز ← «الربط برقم الهاتف بدل ذلك» ← اكتب الكود.</p>' +
+      '<label>رقم الواتساب بزنس (بكود الدولة)</label>' +
+      '<input type="tel" id="pairPhone" value="+' + esc(s.loginPhone || '') + '" placeholder="+201234567890">' +
+      body + '<p class="err" id="pairErr"></p>';
+  } else {
+    box.innerHTML = tabs +
+      (s.qr ? '<div class="qr"><img src="' + s.qr + '" alt="QR"></div><p class="center muted">امسح الكود من واتساب ← الأجهزة المرتبطة ← ربط جهاز</p>'
+            : '<p class="muted">بيتولد كود QR…</p>') +
+      '<div class="row"><button class="ghost" id="toCode">استخدم كود الربط بدل الـ QR</button></div>';
+  }
+  var tabsEl = box.querySelectorAll('.tab');
+  for (var i = 0; i < tabsEl.length; i++) tabsEl[i].addEventListener('click', function (e) {
+    mode = e.target.getAttribute('data-mode');
+    if (mode === 'qr' && state) api('/api/reset-session', { method: 'POST' }).then(poll).catch(function () {});
+    renderConn(state);
+  });
+  var pb = document.getElementById('pairBtn');
+  if (pb) pb.addEventListener('click', requestCode);
+  var nc = document.getElementById('newCode');
+  if (nc) nc.addEventListener('click', requestCode);
+  var tc = document.getElementById('toCode');
+  if (tc) tc.addEventListener('click', function () { mode = 'code'; renderConn(state); });
+}
+function requestCode() {
+  var el = document.getElementById('pairPhone');
+  var err = document.getElementById('pairErr');
+  if (err) err.textContent = '';
+  api('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: el ? el.value : '' }) })
+    .then(function () { poll(); })
+    .catch(function (e) { if (err) err.textContent = e.message; });
+}
+
+var STATUS_AR = { new: 'لم يُرسل', sent: 'اتبعت', interested: 'مهتم', expired: 'منتهي' };
+function renderSender(s) {
+  var c = s.counts || {};
+  document.getElementById('qNew').textContent = c.new || 0;
+  document.getElementById('qSent').textContent = c.sent || 0;
+  document.getElementById('qReplied').textContent = c.replied || 0;
+  document.getElementById('qInterested').textContent = c.interested || 0;
+  document.getElementById('qExpired').textContent = c.expired || 0;
+  document.getElementById('qToday').textContent = (s.today && s.today.sent) || 0;
+  document.getElementById('toggleBtn').textContent = s.paused ? 'تشغيل الإرسال' : 'إيقاف الإرسال';
+  var cfg = s.cfg || {};
+  document.getElementById('sendState').innerHTML = '<p class="muted">الحالة: <b>' + (s.paused ? 'متوقف' : 'شغال') + '</b> — الساعة عندك ' + esc(s.cairoTime || '') +
+    ' — النهاردة ' + ((s.today && s.today.sent) || 0) + ' من ' + (s.cap || 10) +
+    ' — بين ' + cfg.windowStart + ' و' + cfg.windowEnd + ' — فاصل ' + cfg.gapMin + '-' + cfg.gapMax + ' دقيقة — بعد ' + cfg.expireDays + ' أيام يتشال' +
+    (s.builtFrom ? ' — القايمة من: ' + esc(s.builtFrom) : '') + '</p>';
+  var rows = (s.rows || []).slice(0, 300).map(function (r) {
+    var cls = r.status === 'sent' ? 'b-sent' : r.status === 'interested' ? 'b-interested' : r.status === 'expired' ? 'b-expired' : 'b-new';
+    return '<tr><td>' + esc(r.name) + '</td><td dir="ltr">' + esc(r.num) + '</td><td><span class="badge ' + cls + '">' + (STATUS_AR[r.status] || r.status) + '</span></td><td>' + (r.reply ? esc(String(r.reply).slice(0, 40)) : '') + '</td></tr>';
+  }).join('');
+  document.getElementById('tblBox').innerHTML = rows
+    ? '<table><tr><th>الاسم</th><th>الرقم</th><th>الحالة</th><th>الرد</th></tr>' + rows + '</table><p class="muted">أول 300 صف.</p>'
+    : '<p class="muted">القايمة فاضية.</p>';
+}
+
+function poll() {
+  api('/api/state').then(function (s) {
+    state = s;
+    if (s.pairing) pairRemaining = s.pairing.remaining; else pairRemaining = 0;
+    renderConn(s);
+    renderSender(s.sender || {});
+    setTimeout(poll, s.connected ? 8000 : 2500);
+  }).catch(function () { setTimeout(poll, 5000); });
+}
+
+setInterval(function () {
+  if (!state || state.connected || !state.pairing) return;
+  if (pairRemaining > 0) { pairRemaining--; if (pairRemaining === 0) renderConn(state); }
+}, 1000);
+
+document.getElementById('buildBtn').addEventListener('click', function () {
+  var f = document.getElementById('file').files[0];
+  var msg = document.getElementById('buildMsg');
+  if (!f) { msg.textContent = 'اختار ملف الأول.'; return; }
+  msg.textContent = 'بيقرا الملف…';
+  var fd = new FormData();
+  fd.append('file', f);
+  api('/api/sender/build', { method: 'POST', body: fd })
+    .then(function (r) { msg.textContent = 'القايمة اتبنت: ' + r.counts.total + ' رقم (لم يُرسل: ' + r.counts.new + ')'; poll(); })
+    .catch(function (e) { msg.textContent = 'مشكلة: ' + e.message; });
+});
+document.getElementById('toggleBtn').addEventListener('click', function () {
+  var p = (state && state.sender && state.sender.paused) ? '/api/sender/resume' : '/api/sender/pause';
+  api(p, { method: 'POST' }).then(poll).catch(function (e) { document.getElementById('sendMsg').textContent = e.message; });
+});
+document.getElementById('testBtn').addEventListener('click', function () {
+  var m = document.getElementById('sendMsg');
+  m.textContent = 'بيبعت…';
+  api('/api/sender/test', { method: 'POST' }).then(function (r) { m.textContent = 'اتبعتت تجربة على ' + r.result.to; })
+    .catch(function (e) { m.textContent = 'مشكلة: ' + e.message; });
+});
+document.getElementById('reportBtn').addEventListener('click', function () {
+  var m = document.getElementById('sendMsg');
+  m.textContent = 'بيبعت…';
+  api('/api/sender/test-report', { method: 'POST' }).then(function (r) { m.textContent = 'التقرير اتبعت على ' + r.result.to; })
+    .catch(function (e) { m.textContent = 'مشكلة: ' + e.message; });
+});
+document.getElementById('warmBtn').addEventListener('click', function () {
+  api('/api/sender/cfg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ warmup: true }) }).then(poll);
+});
+document.getElementById('capBtn').addEventListener('click', function () {
+  api('/api/sender/cfg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ warmup: false }) }).then(poll);
+});
+
+poll();
+</script>
+</body>
+</html>
